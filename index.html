@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tandarts Wouters Afspraakplanner</title>
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --bg2: #f8fafc;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #dbe3ee;
+      --primary: #1e293b;
+      --primary-2: #334155;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --success: #ecfdf5;
+      --success-text: #065f46;
+      --warning: #fff7ed;
+      --warning-text: #9a3412;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, var(--bg2), var(--bg) 45%, #e2e8f0 100%);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      border-radius: 32px;
+      padding: 30px;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    .hero h1 {
+      font-size: 40px;
+      line-height: 1.05;
+      margin-top: 14px;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin-top: 14px;
+      color: var(--muted);
+      max-width: 740px;
+      line-height: 1.6;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      width: 430px;
+      flex-shrink: 0;
+    }
+
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 360px;
+      gap: 24px;
+    }
+
+    .panel {
+      border-radius: var(--radius-xl);
+      padding: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header h2 {
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .days, .patient-list, .appointment-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .day-btn, .patient-item, .appointment-item {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      background: #fff;
+      transition: 0.2s ease;
+    }
+
+    .day-btn {
+      width: 100%;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .day-btn:hover,
+    .patient-item:hover {
+      transform: translateY(-1px);
+      border-color: #c3cfdf;
+      background: #f8fafc;
+    }
+
+    .day-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .day-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .day-sub {
+      font-size: 14px;
+      margin-top: 5px;
+      color: var(--muted);
+    }
+
+    .day-btn.active .day-sub,
+    .day-btn.active .day-foot {
+      color: rgba(255,255,255,0.72);
+    }
+
+    .load-pill {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .day-btn.active .load-pill {
+      background: rgba(255,255,255,0.12);
+      color: white;
+    }
+
+    .day-foot {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .slot-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #334155;
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .slot-btn:hover { background: #f8fafc; }
+
+    .slot-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(79, 70, 229, 0.22);
+    }
+
+    .slot-btn.disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .selected-box {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fafbff 0%, #f8fafc 100%);
+      margin-bottom: 20px;
+    }
+
+    .selected-box small {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .selected-box strong {
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      font: inherit;
+      color: var(--text);
+      transition: 0.18s ease;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover { background: var(--primary-2); }
+
+    .btn-secondary {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover { background: #f8fafc; }
+
+    .message {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .message.success {
+      background: var(--success);
+      color: var(--success-text);
+      border-color: #a7f3d0;
+    }
+
+    .message.warning {
+      background: var(--warning);
+      color: var(--warning-text);
+      border-color: #fdba74;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 26px 0 18px;
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-title-row h3 {
+      font-size: 17px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .appointment-item,
+    .patient-item {
+      padding: 16px;
+    }
+
+    .appointment-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .time {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .appt-name,
+    .patient-name {
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .appt-type,
+    .patient-meta {
+      font-size: 14px;
+      color: #475569;
+      margin-top: 5px;
+    }
+
+    .appt-note,
+    .patient-email {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .room-pill {
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .search-wrap {
+      margin-bottom: 14px;
+    }
+
+    .dark-panel {
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      background: linear-gradient(145deg, #0f172a 0%, #312e81 100%);
+      color: #fff;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.16);
+    }
+
+    .dark-panel .tiny {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.58);
+    }
+
+    .dark-panel h3 {
+      margin-top: 8px;
+      font-size: 24px;
+    }
+
+    .dark-panel p {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.76);
+    }
+
+    .mini-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px;
+    }
+
+    .mini-card small {
+      display: block;
+      color: rgba(255,255,255,0.56);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .mini-card strong {
+      font-size: 14px;
+    }
+
+    .empty {
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .stats {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 16px; }
+      .hero { padding: 22px; }
+      .hero h1 { font-size: 30px; }
+      .stats { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .slot-grid { grid-template-columns: 1fr 1fr; }
+      .panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero card">
+      <div>
+        <div class="badge">Tandartspraktijk Wouters</div>
+        <h1>Afspraakplanner</h1>
+        <p>
+          Een nette, werkende interface voor de receptie om patiënten te zoeken,
+          vrije tijdsloten te bekijken en direct nieuwe afspraken in te plannen.
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Vandaag</div>
+          <div class="stat-value" id="statToday">0 afspraken</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Vrije plekken</div>
+          <div class="stat-value" id="statFree">0 slots</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Spoed</div>
+          <div class="stat-value" id="statUrgent">0 verzoeken</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel card">
+        <div class="panel-header">
+          <div>
+            <h2>Agenda</h2>
+            <p>Kies een dag en tijdslot</p>
+          </div>
+        </div>
+
+        <div class="days" id="daysList"></div>
+
+        <div style="margin-top: 22px;">
+          <div class="muted" style="font-weight: 600; margin-bottom: 8px;">Beschikbare tijdsloten</div>
+          <div class="slot-grid" id="slotsList"></div>
+        </div>
+      </section>
+
+      <section class="panel card">
+        <div class="panel-header">
+          <div>
+            <h2>Nieuwe afspraak</h2>
+            <p>Vul de patiëntgegevens in en plan direct in</p>
+          </div>
+        </div>
+
+        <div class="selected-box">
+          <small>Geselecteerd moment</small>
+          <strong id="selectedMoment">-</strong>
+        </div>
+
+        <form id="appointmentForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="patientName">Naam patiënt</label>
+              <input id="patientName" type="text" placeholder="Bijv. Eva de Jong" />
+            </div>
+
+            <div class="field">
+              <label for="patientPhone">Telefoonnummer</label>
+              <input id="patientPhone" type="text" placeholder="06 12345678" />
+            </div>
+
+            <div class="field">
+              <label for="patientEmail">E-mailadres</label>
+              <input id="patientEmail" type="email" placeholder="naam@email.nl" />
+            </div>
+
+            <div class="field">
+              <label for="appointmentType">Type afspraak</label>
+              <select id="appointmentType">
+                <option>Controle</option>
+                <option>Intake</option>
+                <option>Reiniging</option>
+                <option>Spoed</option>
+                <option>Vulling</option>
+                <option>Consult</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Opmerkingen</label>
+            <textarea id="notes" placeholder="Bijzonderheden, voorkeur voor tijdstip, klachten of extra context"></textarea>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Afspraak opslaan</button>
+            <button class="btn btn-secondary" type="button" id="clearForm">Leegmaken</button>
+          </div>
+        </form>
+
+        <div id="messageBox"></div>
+
+        <div class="divider"></div>
+
+        <div class="section-title-row">
+          <h3 id="appointmentsTitle">Ingeplande afspraken</h3>
+          <div class="muted" id="appointmentsCount">0 totaal</div>
+        </div>
+
+        <div class="appointment-list" id="appointmentsList"></div>
+      </section>
+
+      <aside style="display: grid; gap: 24px;">
+        <section class="panel card">
+          <div class="panel-header">
+            <div>
+              <h2>Patiënten zoeken</h2>
+              <p>Vul bestaande gegevens sneller in</p>
+            </div>
+          </div>
+
+          <div class="search-wrap">
+            <input id="searchInput" type="text" placeholder="Zoek op naam, e-mail of telefoon" />
+          </div>
+
+          <div class="patient-list" id="patientsList"></div>
+        </section>
+
+        <section class="dark-panel">
+          <div class="tiny">Demo-status</div>
+          <h3>Klaar voor doorbouw</h3>
+          <p>
+            Deze pure HTML, CSS en JavaScript versie werkt direct in VS Code.
+            Je kunt hier later makkelijk een backend, database, e-mailkoppeling of AI-analyse aan toevoegen.
+          </p>
+
+          <div class="mini-grid">
+            <div class="mini-card">
+              <small>Opslaan</small>
+              <strong>Lokaal in JavaScript</strong>
+            </div>
+            <div class="mini-card">
+              <small>Zoeken</small>
+              <strong>Werkend</strong>
+            </div>
+            <div class="mini-card">
+              <small>Tijdsloten</small>
+              <strong>Bezette slots geblokkeerd</strong>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const days = [
+      {
+        key: "2026-03-16",
+        label: "Maandag 16 maart",
+        short: "Ma 16 mrt",
+        load: "Rustig",
+        slots: ["09:00", "09:30", "10:00", "11:00", "13:30", "15:00", "16:00"]
+      },
+      {
+        key: "2026-03-17",
+        label: "Dinsdag 17 maart",
+        short: "Di 17 mrt",
+        load: "Normaal",
+        slots: ["08:30", "09:00", "10:30", "11:30", "14:00", "15:30"]
+      },
+      {
+        key: "2026-03-18",
+        label: "Woensdag 18 maart",
+        short: "Wo 18 mrt",
+        load: "Druk",
+        slots: ["09:00", "10:00", "12:00", "14:30", "16:30"]
+      },
+      {
+        key: "2026-03-19",
+        label: "Donderdag 19 maart",
+        short: "Do 19 mrt",
+        load: "Normaal",
+        slots: ["09:30", "10:30", "11:00", "13:00", "14:30", "15:00"]
+      },
+      {
+        key: "2026-03-20",
+        label: "Vrijdag 20 maart",
+        short: "Vr 20 mrt",
+        load: "Rustig",
+        slots: ["08:30", "09:30", "10:00", "11:30", "13:30", "15:30"]
+      }
+    ];
+
+    const patients = [
+      {
+        id: 1,
+        name: "Eva de Jong",
+        email: "eva.dejong@email.nl",
+        phone: "06 12345678",
+        birthDate: "14-05-1992",
+        note: "Liever in de ochtend"
+      },
+      {
+        id: 2,
+        name: "Tom Peters",
+        email: "tom.peters@email.nl",
+        phone: "06 87654321",
+        birthDate: "22-11-1988",
+        note: "Laatste controle 6 maanden geleden"
+      },
+      {
+        id: 3,
+        name: "Sanne van Dijk",
+        email: "sanne.vandijk@email.nl",
+        phone: "06 44556677",
+        birthDate: "03-09-1999",
+        note: "Gevoelig gebit"
+      },
+      {
+        id: 4,
+        name: "Milan Vermeer",
+        email: "milan.vermeer@email.nl",
+        phone: "06 11223344",
+        birthDate: "18-01-2001",
+        note: "Nieuwe patiënt"
+      }
+    ];
+
+    let appointments = [
+      {
+        id: 101,
+        patientName: "Mevr. De Jong",
+        patientEmail: "",
+        patientPhone: "",
+        type: "Controle",
+        dayKey: "2026-03-16",
+        time: "09:30",
+        notes: "Jaarlijkse controle",
+        room: "Kamer 1"
+      },
+      {
+        id: 102,
+        patientName: "Dhr. Peters",
+        patientEmail: "",
+        patientPhone: "",
+        type: "Reiniging",
+        dayKey: "2026-03-16",
+        time: "11:00",
+        notes: "Mondhygiëne",
+        room: "Kamer 2"
+      },
+      {
+        id: 103,
+        patientName: "Mevr. Van Dijk",
+        patientEmail: "",
+        patientPhone: "",
+        type: "Spoed",
+        dayKey: "2026-03-17",
+        time: "10:30",
+        notes: "Pijnklachten",
+        room: "Kamer 3"
+      }
+    ];
+
+    let selectedDayKey = days[0].key;
+    let selectedTime = "10:00";
+    let searchTerm = "";
+
+    const daysList = document.getElementById("daysList");
+    const slotsList = document.getElementById("slotsList");
+    const patientsList = document.getElementById("patientsList");
+    const appointmentsList = document.getElementById("appointmentsList");
+    const appointmentsTitle = document.getElementById("appointmentsTitle");
+    const appointmentsCount = document.getElementById("appointmentsCount");
+    const selectedMoment = document.getElementById("selectedMoment");
+    const messageBox = document.getElementById("messageBox");
+
+    const searchInput = document.getElementById("searchInput");
+    const form = document.getElementById("appointmentForm");
+    const clearFormButton = document.getElementById("clearForm");
+
+    const patientNameInput = document.getElementById("patientName");
+    const patientPhoneInput = document.getElementById("patientPhone");
+    const patientEmailInput = document.getElementById("patientEmail");
+    const appointmentTypeInput = document.getElementById("appointmentType");
+    const notesInput = document.getElementById("notes");
+
+    const statToday = document.getElementById("statToday");
+    const statFree = document.getElementById("statFree");
+    const statUrgent = document.getElementById("statUrgent");
+
+    function getSelectedDay() {
+      return days.find(day => day.key === selectedDayKey);
+    }
+
+    function getOccupiedSlots(dayKey) {
+      return appointments
+        .filter(appointment => appointment.dayKey === dayKey)
+        .map(appointment => appointment.time);
+    }
+
+    function getAppointmentsForDay(dayKey) {
+      return appointments
+        .filter(appointment => appointment.dayKey === dayKey)
+        .sort((a, b) => a.time.localeCompare(b.time));
+    }
+
+    function setMessage(text, type) {
+      if (!text) {
+        messageBox.innerHTML = "";
+        return;
+      }
+
+      messageBox.innerHTML = `<div class="message ${type}">${text}</div>`;
+    }
+
+    function updateStats() {
+      const todayCount = appointments.filter(a => a.dayKey === days[0].key).length;
+      const urgentCount = appointments.filter(a => a.type === "Spoed").length;
+      const freeCount = getSelectedDay().slots.length - getOccupiedSlots(selectedDayKey).length;
+
+      statToday.textContent = `${todayCount} afspraken`;
+      statFree.textContent = `${freeCount} slots`;
+      statUrgent.textContent = `${urgentCount} verzoeken`;
+    }
+
+    function renderDays() {
+      daysList.innerHTML = "";
+
+      days.forEach(day => {
+        const count = appointments.filter(a => a.dayKey === day.key).length;
+        const button = document.createElement("button");
+        button.className = `day-btn ${day.key === selectedDayKey ? "active" : ""}`;
+        button.innerHTML = `
+          <div class="day-top">
+            <div>
+              <div class="day-title">${day.short}</div>
+              <div class="day-sub">${day.label}</div>
+            </div>
+            <div class="load-pill">${day.load}</div>
+          </div>
+          <div class="day-foot">${count} ingepland</div>
+        `;
+        button.addEventListener("click", () => {
+          selectedDayKey = day.key;
+          const occupied = getOccupiedSlots(day.key);
+          const firstFree = day.slots.find(slot => !occupied.includes(slot));
+          if (firstFree) selectedTime = firstFree;
+          render();
+        });
+        daysList.appendChild(button);
+      });
+    }
+
+    function renderSlots() {
+      const day = getSelectedDay();
+      const occupied = getOccupiedSlots(day.key);
+      slotsList.innerHTML = "";
+
+      day.slots.forEach(slot => {
+        const button = document.createElement("button");
+        const isOccupied = occupied.includes(slot);
+        const isActive = slot === selectedTime;
+        button.className = `slot-btn ${isOccupied ? "disabled" : ""} ${isActive && !isOccupied ? "active" : ""}`;
+        button.textContent = slot;
+
+        if (!isOccupied) {
+          button.addEventListener("click", () => {
+            selectedTime = slot;
+            render();
+          });
+        }
+
+        slotsList.appendChild(button);
+      });
+    }
+
+    function renderPatients() {
+      const query = searchTerm.trim().toLowerCase();
+      const filtered = !query
+        ? patients
+        : patients.filter(patient =>
+            patient.name.toLowerCase().includes(query) ||
+            patient.email.toLowerCase().includes(query) ||
+            patient.phone.toLowerCase().includes(query)
+          );
+
+      patientsList.innerHTML = "";
+
+      filtered.forEach(patient => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "patient-item";
+        item.innerHTML = `
+          <div class="patient-name">${patient.name}</div>
+          <div class="patient-meta">${patient.birthDate}</div>
+          <div class="patient-meta">${patient.phone}</div>
+          <div class="patient-email">${patient.email}</div>
+        `;
+        item.addEventListener("click", () => {
+          patientNameInput.value = patient.name;
+          patientPhoneInput.value = patient.phone;
+          patientEmailInput.value = patient.email;
+          notesInput.value = patient.note;
+          setMessage("Patiëntgegevens ingevuld.", "success");
+        });
+        patientsList.appendChild(item);
+      });
+
+      if (!filtered.length) {
+        patientsList.innerHTML = `<div class="empty">Geen patiënten gevonden.</div>`;
+      }
+    }
+
+    function renderAppointments() {
+      const day = getSelectedDay();
+      const list = getAppointmentsForDay(day.key);
+      appointmentsTitle.textContent = `Ingeplande afspraken op ${day.short}`;
+      appointmentsCount.textContent = `${list.length} totaal`;
+      appointmentsList.innerHTML = "";
+
+      if (!list.length) {
+        appointmentsList.innerHTML = `<div class="empty">Nog geen afspraken op deze dag.</div>`;
+        return;
+      }
+
+      list.forEach(appointment => {
+        const item = document.createElement("div");
+        item.className = "appointment-item";
+        item.innerHTML = `
+          <div class="appointment-top">
+            <div>
+              <div class="time">${appointment.time}</div>
+              <div class="appt-name">${appointment.patientName}</div>
+              <div class="appt-type">${appointment.type}</div>
+              ${appointment.notes ? `<div class="appt-note">${appointment.notes}</div>` : ""}
+            </div>
+            <div class="room-pill">${appointment.room || "Kamer 1"}</div>
+          </div>
+        `;
+        appointmentsList.appendChild(item);
+      });
+    }
+
+    function updateSelectedMoment() {
+      const day = getSelectedDay();
+      selectedMoment.textContent = `${day.short} om ${selectedTime}`;
+    }
+
+    function render() {
+      updateStats();
+      renderDays();
+      renderSlots();
+      renderPatients();
+      renderAppointments();
+      updateSelectedMoment();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const patientName = patientNameInput.value.trim();
+      const patientPhone = patientPhoneInput.value.trim();
+      const patientEmail = patientEmailInput.value.trim();
+      const type = appointmentTypeInput.value;
+      const notes = notesInput.value.trim();
+      const occupied = getOccupiedSlots(selectedDayKey);
+
+      if (!patientName || !patientPhone) {
+        setMessage("Vul minimaal een naam en telefoonnummer in.", "warning");
+        return;
+      }
+
+      if (occupied.includes(selectedTime)) {
+        setMessage("Dit tijdslot is al bezet. Kies een ander moment.", "warning");
+        return;
+      }
+
+      const roomMap = ["Kamer 1", "Kamer 2", "Kamer 3"];
+      const dayAppointments = getAppointmentsForDay(selectedDayKey);
+      const room = roomMap[dayAppointments.length % roomMap.length];
+
+      appointments.push({
+        id: Date.now(),
+        patientName,
+        patientPhone,
+        patientEmail,
+        type,
+        dayKey: selectedDayKey,
+        time: selectedTime,
+        notes,
+        room
+      });
+
+      setMessage(`${patientName} is ingepland op ${getSelectedDay().short} om ${selectedTime}.`, "success");
+      form.reset();
+      appointmentTypeInput.value = "Controle";
+      render();
+    });
+
+    clearFormButton.addEventListener("click", () => {
+      form.reset();
+      appointmentTypeInput.value = "Controle";
+      setMessage("", "");
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      searchTerm = event.target.value;
+      renderPatients();
+    });
+
+    render();
+  </script>
+</body>
+</html>
